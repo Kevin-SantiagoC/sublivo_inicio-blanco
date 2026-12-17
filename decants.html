@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Decants · Sublivo, tu esencia, tu estilo</title>
+    <meta
+      name="description"
+      content="Réplicas 1.1 de perfumes originales en Tunja, con envíos a todo el país. Hombre, mujer y decants."
+    />
+    <link rel="icon" href="img/favicon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="decants">
+    <!-- Barra de anuncio -->
+    <div class="announce">Envío gratis en Tunja · Envíos a todo el país</div>
+    <!-- Menú principal -->
+    <nav class="nav">
+      <div class="wrap">
+        <a class="logo" href="index.html"><img class="pk" src="img/logo.png" alt="Sublivo" /><img class="az" src="img/logo-azul.png" alt="" /></a>
+        <div class="links">
+          <a href="index.html">Inicio</a>
+          <a href="hombre.html">Hombre</a>
+          <a href="mujer.html">Mujer</a>
+          <a href="decants.html" class="on">Decants</a>
+        </div>
+        <button class="cartbtn" data-a="open">Carrito (<span class="cartn">0</span>)</button>
+      </div>
+    </nav>
+    <!-- Encabezado de la página -->
+    <header class="pagehead">
+      <i class="blob b1"></i>
+      <div class="wrap">
+        <img class="wm" src="img/iso-crema.png" alt="" />
+        <h1>Decants</h1>
+        <p class="lede">Fragancias originales, en formato decant, grandes experiencias.</p>
+        <p id="n"></p>
+        <div class="gen" id="gen" role="group" aria-label="Filtrar por género">
+          <button data-g="hombre" aria-pressed="false">Hombre</button>
+          <button data-g="mujer" aria-pressed="false">Mujer</button>
+        </div>
+      </div>
+    </header>
+    <!-- Decants: cada tarjeta tiene su selector de tamaño (se dibuja con app.js) -->
+    <main class="wrap">
+      <div id="decants" class="dgrid"></div>
+    </main>
+    <!-- Pie de página -->
+    <footer class="foot">
+      <div class="wrap foot-layout">
+        <div class="foot-brand">
+          <a class="logo" href="index.html" aria-label="Volver al inicio de Sublivo"><img class="pk" src="img/imagotipo.png" alt="Sublivo, tu esencia, tu estilo" /><img class="az" src="img/imagotipo-azul.png" alt="" /></a>
+          <p>Réplicas 1.1 inspiradas en fragancias originales y perfumes originales en formato decant. Estamos en Tunja, Boyacá. Envíos a todo el país.</p>
+        </div>
+        <nav class="foot-group" aria-label="Colecciones">
+          <h2>Colecciones</h2>
+          <div class="foot-links">
+            <a href="hombre.html">Hombre</a>
+            <a href="mujer.html">Mujer</a>
+            <a href="decants.html">Decants</a>
+          </div>
+        </nav>
+        <nav class="foot-group" aria-label="Información legal">
+          <h2>Información legal</h2>
+          <div class="foot-links">
+            <a href="privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+            <a href="envios-devoluciones.html" target="_blank" rel="noopener noreferrer">Envíos y devoluciones</a>
+            <a href="terminos.html" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
+            <a href="https://www.sic.gov.co/" target="_blank" rel="noopener noreferrer">Protección al consumidor (SIC)</a>
+          </div>
+        </nav>
+        <div class="foot-bottom">
+          <p>© 2026 Sublivo Perfumería. Todos los derechos reservados.</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Scripts: catálogo de productos y lógica del carrito -->
+    <script src="products.js"></script>
+    <script src="decants.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

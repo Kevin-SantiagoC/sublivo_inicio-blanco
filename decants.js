@@ -1,0 +1,57 @@
+/* Decants: perfumes originales en frascos de 5, 10 y 15 ml.
+   Para agregar uno nuevo, copia una línea del listado y cambia sus datos:
+   id (sin espacios ni tildes), n = nombre, b = marca, g = "hombre" o "mujer",
+   precios = valor en pesos de cada tamaño (si un tamaño no existe, bórralo),
+   color = (opcional) color del líquido del decant en hexadecimal, por ejemplo "#2f5fbf"; tapa = (opcional)
+   color de la tapa (si no la pones, se usa el mismo color más oscuro). Sin color, se usa el rosado/azul de la tienda.
+   img = (opcional) ruta de la foto propia del decant, por ejemplo "img/decants/hawas-thunder.jpg".
+   foto = (opcional) id de la foto del frasco en img/, por ejemplo "h01". Si no la pones, se busca
+   sola el perfume con el mismo nombre en Hombre/Mujer; si no hay, se muestran los decants directo. */
+window.DECANTS = [
+  { id: "tommy-girl", color: "#dfe8bf", n: "Tommy Girl", b: "Tommy Hilfiger", g: "mujer", precios: { 5: 22000, 10: 39000, 15: 56000 }},
+  { id: "Yara-elixir", img: "img/decants/yara-elixir.jpeg", color: "#d9a1ad", tapa: "#b98a8f", n: "Yara Elixir", b: "Lattafa", g: "mujer", precios: { 5: 18000, 10: 32000, 15: 45000 } },
+  { id: "Yum-yum", color: "#e0307f", n: "Yum Yum", b: "Lattafa", g: "mujer", precios: { 5: 25000, 10: 46000, 15: 65000 } },
+  { id: "9 AM Pour Femme", color: "#f08fb0", n: "9 AM Pour Femme", b: "Afnan", g: "mujer", foto: "m55", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+  { id: "Eclaire-Lataffa", img: "img/decants/eclaire-lataffa.jpeg", color: "#f1c9c0", n: "Eclaire Lataffa", b: "Lattafa", g: "mujer", precios: { 5: 20000, 10: 37000, 15: 55000 } },
+  { id: "Haya", color: "#f3b9b0", n: "Haya", b: "Lattafa", g: "mujer", precios: { 5: 17000, 10: 31000, 15: 42000 } },
+  { id: "Light Blue Pour Femme", img: "img/decants/light-blue-pour-femme.jpeg", color: "#cfe6f0", tapa: "#6fa8d8", n: "Light Blue Pour Femme", b: "Dolce & Gabbana", g: "mujer", precios: { 5: 27000, 10: 53000, 15: 69000 } },
+  { id: "Mayar", color: "#e9b4a6", n: "Mayar", b: "Lattafa", g: "mujer", precios: { 5: 15000, 10: 29000, 15: 40000 } },
+  { id: "Toy 2 Bubble Gum", color: "#f46fb5", n: "Toy 2 Bubble Gum", b: "Moschino", g: "mujer", precios: { 5: 23000, 10: 43000, 15: 60000 } },
+  { id: "Yara", color: "#f4b8cf", n: "Yara", b: "Lattafa", g: "mujer", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+  { id: "9 PM Night Out", img: "img/decants/9-pm-night-out.jpeg", color: "#2a2a2e", n: "9 PM Night Out", b: "Afnan", g: "hombre", precios: { 5: 24000, 10: 45000, 15: 63000 } },
+  { id: "Amber Oud Aqua Dubai", color: "#2aa7c9", n: "Amber Oud Aqua Dubai", b: "Al Haramain", g: "hombre", precios: { 5: 26000, 10: 50000, 15: 60000 } },
+  { id: "Aether French Avenue", img: "img/decants/aether-french-avenue.jpeg", color: "#8fc9bd", n: "Aether French Avenue", b: "French Avenue", g: "hombre", precios: { 5: 21000, 10: 36000, 15: 54000 } },
+  { id: "Born In Roma Intense", img: "img/decants/born-in-roma-intense.jpeg", color: "#5a1520", n: "Born In Roma Intense", b: "Valentino", g: "hombre", precios: { 5: 47000, 10: 89000, 15: 120000 } },
+  { id: "Hawas Fire", color: "#d3202f", n: "Hawas Fire", b: "Rasasi", g: "hombre", precios: { 5: 22000, 10: "agotado", 15: "agotado" } },
+  { id: "Hawas Thunder", img: "img/decants/hawas-thunder.jpeg", color: "#c3c6cc", n: "Hawas Thunder", b: "Rasasi", g: "hombre", precios: { 5: 23000, 10: 40000, 15: 60000 } },
+  { id: "Le Beau", color: "#1b3a3f", n: "Le Beau", b: "Jean Paul Gaultier", g: "hombre", precios: { 5: 34000, 10: 65000, 15: 90000 } },
+  { id: "Le Male Le Parfum", color: "#14264f", n: "Le Male Le Parfum", b: "Jean Paul Gaultier", g: "hombre", precios: { 5: 30000, 10: 50000, 15: 77000 } },
+  { id: "Nitro Red", color: "#c2272d", n: "Nitro Red", b: "Dumont Paris", g: "hombre", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+  { id: "Nitro Red Intensely", img: "img/decants/nitro-red-intensely.jpeg", color: "#c8242b", n: "Nitro Red Intensely", b: "Dumont Paris", g: "hombre", precios: { 5: 23000, 10: 45000, 15: 60000 } },
+  { id: "Sauvage", color: "#1c2433", n: "Sauvage", b: "Dior", g: "hombre", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+  { id: "9 PM", img: "img/decants/9-pm.jpeg", color: "#1a1a1a", n: "9 PM", b: "Afnan", g: "hombre", precios: { 5: 16000, 10: 30000, 15: 40000 } },
+  { id: "Arsenal", color: "#b9bcc0", n: "Arsenal", b: "Lattafa", g: "hombre", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+  { id: "Art Of Universe", img: "img/decants/art-of-universe.jpeg", color: "#1f3f8f", n: "Art Of Universe", b: "Lattafa", g: "hombre", precios: { 5: 20000, 10: 37000, 15: 51300 } },
+  { id: "CH Men Carolina Herrera", img: "img/decants/ch-men-carolina-herrera.jpeg", color: "#5b3a2a", n: "CH Men Carolina Herrera", b: "Carolina Herrera", g: "hombre", precios: { 5: 36000, 10: 65000, 15: 96000 } },
+  { id: "Club de Nuit Intense Man", img: "img/decants/club-de-nuit-intense-man.jpeg", color: "#1b1b1f", n: "Club de Nuit Intense Man", b: "Armaf", g: "hombre", precios: { 5: 20000, 10: 40000, 15: 58000 } },
+  { id: "Dunescape", img: "img/decants/dunescape.jpeg", color: "#e6d9a0", n: "Dunescape", b: "Armaf", g: "hombre", precios: { 5: 22000, 10: 41000, 15: 56700 } },
+  { id: "Fakhar Black", img: "img/decants/fakhar-black.jpeg", color: "#2b2b2f", n: "Fakhar Black", b: "Lattafa", g: "hombre", precios: { 5: 15000, 10: 29000, 15: 40000 } },
+  { id: "Hawas Ice", color: "#2f5fbf", n: "Hawas Ice", b: "Rasasi", g: "hombre", precios: { 5: 20000, 10: 38000, 15: 50000 } },
+  { id: "Hawas Tropical", img: "img/decants/hawas-tropical.jpeg", color: "#4fcfa8", n: "Hawas Tropical", b: "Rasasi", g: "hombre", precios: { 5: 21000, 10: 38000, 15: 52000 } },
+  { id: "Hawas Verde", img: "img/decants/hawas-verde.jpeg", color: "#c6d96a", n: "Hawas Verde", b: "Rasasi", g: "hombre", precios: { 5: 26000, 10: 47000, 15: 69000 } },
+  { id: "Hong Kong", img: "img/decants/hong-kong.jpeg", color: "#1c1a18", tapa: "#b9803a", n: "Hong Kong", b: "Hong Kong", g: "hombre", precios: { 5: 85000, 10: 160000, 15: 240000 } },
+  { id: "Jean Lowe Vibe", img: "img/decants/jean-lowe-vibe.jpeg", color: "#7fc99a", n: "Jean Lowe Vibe", b: "Maison Alhambra", g: "hombre", precios: { 5: 18000, 10: 34000, 15: 47000 } },
+  { id: "Khamrah", color: "#d9962b", n: "Khamrah", b: "Lattafa", g: "hombre", precios: { 5: 18000, 10: 35000, 15: 44000 } },
+  { id: "L'Eau d'Issey Pour Homme", color: "#e9e29a", n: "L'Eau d'Issey Pour Homme", b: "Issey Miyake", g: "hombre", precios: { 5: 20000, 10: 38000, 15: 55000 } },
+  { id: "Light Blue Pour Homme", img: "img/decants/light-blue-pour-homme.jpeg", color: "#e6ecea", tapa: "#6fa8d8", n: "Light Blue Pour Homme", b: "Dolce & Gabbana", g: "hombre", precios: { 5: 25000, 10: 48000, 15: 71000 } },
+  { id: "Nautica Voyage", color: "#2f6fd0", n: "Nautica Voyage", b: "Nautica", g: "hombre", precios: { 5: 12000, 10: 22000, 15: 31000 } },
+  { id: "Odyssey Aqua", color: "#8fd3c8", n: "Odyssey Aqua", b: "Armaf", g: "hombre", precios: { 5: 19000, 10: 36000, 15: 48000 } },
+  { id: "Odyssey Mandarin Sky", n: "Odyssey Mandarin Sky", b: "Armaf", g: "hombre", foto: "h43", color: "#7fc3cc", tapa: "#f28c28", precios: { 5: 17000, 10: 32000, 15: 44000 } },
+  { id: "Odyssey Mandarin Sky Elixir", n: "Odyssey Mandarin Sky Elixir", b: "Armaf", g: "hombre", foto: "h42", color: "#f28c28", tapa: "#2a5fb0", precios: { 5: 20000, 10: 38000, 15: 52000 } },
+  { id: "L'Eau d'Issey Pour Homme", color: "#e9e29a", n: "L'Eau d'Issey Pour Homme", b: "Issey Miyake", g: "hombre", precios: { 5: 20000, 10: 38000, 15: 55000 } },
+  { id: "Rare Reef", img: "img/decants/rare-reef.jpeg", color: "#2c5aa0", tapa: "#aeb4bb", n: "Rare Reef", b: "Armaf", g: "hombre", precios: { 5: 18000, 10: 33000, 15: 46000 } },
+  { id: "Rome Extradose Bharara", img: "img/decants/rome-extradose-bharara.jpeg", color: "#171717", n: "Rome Extradose Bharara", b: "Baharara", g: "hombre", precios: { 5: 20000, 10: 36000, 15: 54000 } },
+  { id: "TAG Him Uomo Rosso", img: "img/decants/tag-him-uomo-rosso.jpeg", color: "#d02a2a", tapa: "#222222", n: "TAG Him Uomo Rosso", b: "Armaf", g: "hombre", precios: { 5: 17000, 10: 33000, 15: 45000 } },
+  { id: "Versace Eros", color: "#0f8f8a", n: "Versace Eros", b: "Versace", g: "hombre", precios: { 5: "agotado", 10: "agotado", 15: "agotado" } },
+
+];
