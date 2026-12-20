@@ -48,7 +48,6 @@ window.DECANTS = [
   { id: "Odyssey Aqua", color: "#8fd3c8", n: "Odyssey Aqua", b: "Armaf", g: "hombre", precios: { 5: 19000, 10: 36000, 15: 48000 } },
   { id: "Odyssey Mandarin Sky", n: "Odyssey Mandarin Sky", b: "Armaf", g: "hombre", foto: "h43", color: "#7fc3cc", tapa: "#f28c28", precios: { 5: 17000, 10: 32000, 15: 44000 } },
   { id: "Odyssey Mandarin Sky Elixir", n: "Odyssey Mandarin Sky Elixir", b: "Armaf", g: "hombre", foto: "h42", color: "#f28c28", tapa: "#2a5fb0", precios: { 5: 20000, 10: 38000, 15: 52000 } },
-  { id: "L'Eau d'Issey Pour Homme", color: "#e9e29a", n: "L'Eau d'Issey Pour Homme", b: "Issey Miyake", g: "hombre", precios: { 5: 20000, 10: 38000, 15: 55000 } },
   { id: "Rare Reef", img: "img/decants/rare-reef.jpeg", color: "#2c5aa0", tapa: "#aeb4bb", n: "Rare Reef", b: "Armaf", g: "hombre", precios: { 5: 18000, 10: 33000, 15: 46000 } },
   { id: "Rome Extradose Bharara", img: "img/decants/rome-extradose-bharara.jpeg", color: "#171717", n: "Rome Extradose Bharara", b: "Baharara", g: "hombre", precios: { 5: 20000, 10: 36000, 15: 54000 } },
   { id: "TAG Him Uomo Rosso", img: "img/decants/tag-him-uomo-rosso.jpeg", color: "#d02a2a", tapa: "#222222", n: "TAG Him Uomo Rosso", b: "Armaf", g: "hombre", precios: { 5: 17000, 10: 33000, 15: 45000 } },

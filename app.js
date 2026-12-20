@@ -39,16 +39,35 @@ const vialURI = (ml, nombre, d) => {
   const c = coloresDe(d);
   return "data:image/svg+xml," + encodeURIComponent(vialSVG(ml, nombre, c.cap || "#f8c7dc", c.liq));
 };
-const DEC = window.DECANTS || [],
-  DEC_ML = [5, 10, 15];
+const DEC_ML = [5, 10, 15];
+// Si un decant está repetido en decants.js (mismo id), se ignora el duplicado exacto o se renombra, para que no se mezclen en el carrito
+const DEC = (() => {
+  const vistos = {};
+  return (window.DECANTS || []).flatMap((d) => {
+    const antes = vistos[d.id];
+    if (!antes) return (vistos[d.id] = d), [d];
+    console.warn(`decants.js: el id "${d.id}" está repetido`);
+    return antes.n == d.n && antes.b == d.b ? [] : [{ ...d, id: `${d.id}-${Object.keys(vistos).length}` }];
+  });
+})();
+// Foto del decant (la misma de la tarjeta): foto propia (img), la del perfume indicado (foto) o la del perfume con el mismo nombre
+const normD = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const prodPorNombre = {};
+window.PRODUCTS.forEach((p) => (prodPorNombre[normD(p.n) + "|" + p.g] = p));
+const fotoDecant = (d) => {
+  if (d.img) return d.img;
+  const p = d.foto ? window.PRODUCTS.find((x) => x.i == d.foto) : prodPorNombre[normD(d.n) + "|" + d.g];
+  return p ? p.img || "img/" + p.i + ".jpg" : "";
+};
 const decProds = DEC.flatMap((d) =>
-  DEC_ML.filter((ml) => d.precios[ml]).map((ml) => ({
+  DEC_ML.filter((ml) => typeof d.precios[ml] == "number").map((ml) => ({
     i: `dec-${d.id}-${ml}`,
     g: "decant",
     n: `${d.n} · Decant ${ml} ml`,
     b: d.b,
     p: d.precios[ml],
-    img: vialURI(ml, d.n, d),
+    img: fotoDecant(d) || vialURI(ml, d.n, d),
+    fit: !!d.img || !fotoDecant(d), // fotos propias del decant y dibujos del frasco se ven completos (sin recortar) en el carrito
   })),
 );
 const P = [...window.PRODUCTS, ...decProds],
@@ -80,8 +99,8 @@ const ctl = (i) =>
   cart[i]
     ? `<div class="step"><button data-a="dec" data-i="${i}" aria-label="Quitar uno">−</button><span>${cart[i]}<em> en el carrito</em></span><button data-a="inc" data-i="${i}" aria-label="Agregar uno">+</button></div>`
     : `<button class="btn full" data-a="inc" data-i="${i}">Agregar</button>`;
-const card = (p) =>
-  `<article class="p"><div class="ph"><img loading="lazy" src="${esc(p.img || "img/" + p.i + ".jpg")}" alt="${esc(p.n)} ${esc(p.b)}"><button class="fv ${fav[p.i] ? "on" : ""}" data-a="fav" data-i="${p.i}" aria-label="Agregar a favoritos">♥</button></div><div class="b"><div class="br">${esc(p.b)}</div><h3>${esc(p.n)}</h3>${p.x ? `<div class="x">${esc(p.x)}</div>` : ""}<div class="pr">${p.o ? `<s>Original ${money(p.o)}</s>` : ""}${money(p.p)}</div><div class="ctl" data-c="${p.i}">${ctl(p.i)}</div></div></article>`;
+const card = (p, ix = 99) =>
+  `<article class="p"><div class="ph"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(p.img || "img/" + p.i + ".jpg")}" alt="${esc(p.n)} ${esc(p.b)}"><button class="fv ${fav[p.i] ? "on" : ""}" data-a="fav" data-i="${p.i}" aria-label="Agregar a favoritos">♥</button></div><div class="b"><div class="br">${esc(p.b)}</div><h3>${esc(p.n)}</h3>${p.x ? `<div class="x">${esc(p.x)}</div>` : ""}<div class="pr">${p.o ? `<s>Original ${money(p.o)}</s>` : ""}${money(p.p)}</div><div class="ctl" data-c="${p.i}">${ctl(p.i)}</div></div></article>`;
 // ---- Carrito (panel lateral) y datos de entrega ----
 let view = "cart"; // "cart" = lista de perfumes · "form" = datos de entrega · "done" = pedido enviado
 const FIELDS = [
@@ -168,7 +187,7 @@ function enviar() {
 }
 const item = (i) => {
   const p = byId[i];
-  return `<div class="it"><img src="${esc(p.img || "img/" + i + ".jpg")}" alt=""><div><h4>${esc(p.n)}</h4><div class="br">${esc(p.b)} · ${money(p.p)}</div><div class="row"><div class="step"><button data-a="dec" data-i="${i}">−</button><span>${cart[i]}</span><button data-a="inc" data-i="${i}">+</button></div><b>${money(p.p * cart[i])}</b></div><button class="del" data-a="del" data-i="${i}">Quitar del carrito</button></div></div>`;
+  return `<div class="it"><img${p.fit ? ' class="fit"' : ""} src="${esc(p.img || "img/" + i + ".jpg")}" alt=""><div><h4>${esc(p.n)}</h4><div class="br">${esc(p.b)} · ${money(p.p)}</div><div class="row"><div class="step"><button data-a="dec" data-i="${i}">−</button><span>${cart[i]}</span><button data-a="inc" data-i="${i}">+</button></div><b>${money(p.p * cart[i])}</b></div><button class="del" data-a="del" data-i="${i}">Quitar del carrito</button></div></div>`;
 };
 function paint() {
   $$("[data-c]").forEach((e) => (e.innerHTML = ctl(e.dataset.c)));
@@ -350,14 +369,14 @@ if (grid) {
     mls(d).some((ml) => hay(d, ml)) && hay(d, elegido[d.id])
       ? `<div class="ctl" data-c="${idDec(d)}">${ctl(idDec(d))}</div>`
       : `<div class="ctl"><button class="btn full" type="button" disabled>Agotado</button></div>`;
-  const dcard = (d) => {
+  const dcard = (d, ix = 99) => {
     const ml0 = elegido[d.id] || (elegido[d.id] = mls(d).find((ml) => hay(d, ml)) || mls(d)[0]),
       foto = fotoDe(d),
       info = `<div class="dc-info"><p class="br">${esc(d.b)}</p><h3>${esc(d.n)}</h3>${foto ? `<p class="dc-sel">${resumen(d)}</p>` : ""}</div>`;
     if (foto)
       // Con foto: se ve el frasco de la loción; al pasar el mouse (o con el botón en celular) aparecen los decants
       return `<article class="dc has-photo" data-d="${d.id}">
-      <div class="ph has-dec${d.img ? " ph-fit" : ""}"><img loading="lazy" src="${esc(foto)}" alt="${esc(d.n)} ${esc(d.b)}">
+      <div class="ph has-dec${d.img ? " ph-fit" : ""}"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(foto)}" alt="${esc(d.n)} ${esc(d.b)}">
         <div class="dv"><p class="dv-top">Decants · elige tu tamaño</p><div class="dv-row" role="radiogroup" aria-label="Tamaño del decant de ${esc(d.n)}">${mls(d)
           .map((ml) => vialBtn(d, ml, ml0, "dv-v"))
           .join("")}</div></div>
@@ -490,7 +509,7 @@ if (waveLogo && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         requestAnimationFrame(loop);
       }
     };
-    i.src = `img/${n}.png`;
+    i.src = `img/${n}.webp`;
   });
   // No repintar el logo cuando queda fuera de la pantalla
   new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(waveLogo);

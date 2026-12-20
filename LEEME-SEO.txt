@@ -1,0 +1,27 @@
+SUBLIVO · PASOS PARA GOOGLE (léelo antes de subir a Netlify)
+
+1) PONER TU DOMINIO (obligatorio)
+   En estos archivos aparece el texto  https://TU-DOMINIO.com  como marcador:
+   todos los .html (canonical y vista previa al compartir), robots.txt y sitemap.xml.
+   Reemplázalo por tu dirección real, por ejemplo  https://sublivo.netlify.app  o  https://www.sublivo.com
+   (en Visual Studio Code: Ctrl+Shift+H, buscar "https://TU-DOMINIO.com", reemplazar por tu dirección, "Reemplazar todo").
+   Sin barra al final. Si no lo cambias, Google recibirá direcciones equivocadas.
+
+2) GOOGLE SEARCH CONSOLE
+   - Entra a search.google.com/search-console y agrega tu sitio.
+   - En "Sitemaps" envía:  sitemap.xml
+   - En "Inspección de URL" pega la portada y pulsa "Solicitar indexación".
+
+3) MEDIR LA VELOCIDAD
+   - pagespeed.web.dev  -> pega la dirección de cada página y mira la pestaña "Móvil".
+   - Metas de Google (Core Web Vitals):  LCP menor a 2,5 s · CLS menor a 0,1 · INP menor a 200 ms.
+   - Los datos reales de tus visitantes aparecen en Search Console > "Experiencia" > "Métricas web principales"
+     (tarda unas semanas en llenarse).
+
+4) AL AGREGAR FOTOS NUEVAS
+   Usa fotos cuadradas de unos 360 a 600 px de ancho y de menos de 60 KB (puedes comprimirlas gratis en squoosh.app).
+   Las fotos de los productos se cargan solo al acercarse a ellas; las primeras de cada página se cargan de inmediato.
+
+5) PANTALLA DE CARGA
+   El logo se dibuja solo si la página tarda más de 0,35 s en cargar. Con buena conexión no aparece.
+   Para cambiar cuánto espera, busca  350  en el script del <head> de cada página; para cambiar el máximo, busca  4500.

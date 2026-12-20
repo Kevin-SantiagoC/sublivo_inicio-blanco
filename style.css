@@ -6,21 +6,21 @@
    ============================================================ */
 @font-face {
   font-family: "Champagne & Limousines";
-  src: url(fonts/champagne.ttf);
+  src: url(fonts/champagne.woff) format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Champagne & Limousines";
-  src: url(fonts/champagne-Bold.ttf);
+  src: url(fonts/champagne-Bold.woff) format("woff");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Champagne & Limousines";
-  src: url(fonts/champagne-Italic.ttf);
+  src: url(fonts/champagne-Italic.woff) format("woff");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -792,7 +792,7 @@ a.card::after {
   bottom: -22px;
   width: 180px;
   height: 226px;
-  background: url(img/iso-rosa.png) center/contain no-repeat;
+  background: url(img/iso-rosa.webp) center/contain no-repeat;
   transition: transform 0.35s;
 }
 a.card:hover::after {
@@ -813,7 +813,7 @@ a.card:hover::after {
   color: var(--ink);
 }
 .c2::after {
-  background-image: url(img/iso-crema.png);
+  background-image: url(img/iso-crema.webp);
 }
 .c2 p,
 .c2 .num {
@@ -1058,8 +1058,8 @@ body.has .bar {
 }
 .card.c2::after {
   background: var(--bone);
-  -webkit-mask: url(img/iso-rosa.png) center/contain no-repeat;
-  mask: url(img/iso-rosa.png) center/contain no-repeat;
+  -webkit-mask: url(img/iso-rosa.webp) center/contain no-repeat;
+  mask: url(img/iso-rosa.webp) center/contain no-repeat;
 }
 
 /* ============================================================
@@ -1336,20 +1336,20 @@ body {
 .fv.on{background:var(--ac);color:var(--ink)}
 .bar{background:#fff;color:var(--ink);border-top:3px solid var(--ac)}.bp{color:var(--ink);font-weight:700}
 .card.c1{background:var(--ac);border-color:var(--ac);color:var(--ink)}.c1 p,.c1 .num{color:var(--ink)}
-.card.c1::after,.card.c3::after{background:var(--bone);-webkit-mask:url(img/iso-rosa.png) center/contain no-repeat;mask:url(img/iso-rosa.png) center/contain no-repeat}
-.card.c2{background:#fff;border-color:var(--ac);color:var(--ink)}.card.c2::after{background:url(img/iso-rosa.png) center/contain no-repeat;-webkit-mask:none;mask:none}
+.card.c1::after,.card.c3::after{background:var(--bone);-webkit-mask:url(img/iso-rosa.webp) center/contain no-repeat;mask:url(img/iso-rosa.webp) center/contain no-repeat}
+.card.c2{background:#fff;border-color:var(--ac);color:var(--ink)}.card.c2::after{background:url(img/iso-rosa.webp) center/contain no-repeat;-webkit-mask:none;mask:none}
 .card.c3{background:var(--ac);border-color:var(--ac)}
 @media(max-width:860px){.nav .links{border-top-color:var(--ac)}}
 
 /* Isotipos de las tarjetas: solo imágenes de fondo (sin máscaras), para que funcionen también al abrir el archivo directamente */
 .card.c1::after,
 .card.c3::after {
-  background: url(img/iso-crema.png) center/contain no-repeat;
+  background: url(img/iso-crema.webp) center/contain no-repeat;
   -webkit-mask: none;
   mask: none;
 }
 .card.c2::after {
-  background: url(img/iso-rosa.png) center/contain no-repeat;
+  background: url(img/iso-rosa.webp) center/contain no-repeat;
   -webkit-mask: none;
   mask: none;
 }
@@ -1619,7 +1619,7 @@ body.azul {
   color: #fff;
 }
 .card.c1::after {
-  background: url(img/iso-crema.png) center/contain no-repeat;
+  background: url(img/iso-crema.webp) center/contain no-repeat;
   -webkit-mask: none;
   mask: none;
 }
@@ -1633,7 +1633,7 @@ body.azul {
   color: var(--ink);
 }
 .card.c2::after {
-  background: url(img/iso-crema.png) center/contain no-repeat;
+  background: url(img/iso-crema.webp) center/contain no-repeat;
   -webkit-mask: none;
   mask: none;
 }
@@ -1647,7 +1647,7 @@ body.azul {
   color: var(--ink);
 }
 .card.c3::after {
-  background: url(img/iso-rosa.png) center/contain no-repeat;
+  background: url(img/iso-rosa.webp) center/contain no-repeat;
   -webkit-mask: none;
   mask: none;
 }
@@ -2116,7 +2116,7 @@ body.azul {
    ============================================================ */
 @font-face {
   font-family: "Caveat";
-  src: url(fonts/caveat-bold.ttf) format("truetype");
+  src: url(fonts/caveat-bold.woff) format("woff");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -2241,7 +2241,7 @@ body[data-page="inicio"] .card h3 { color: var(--azul); }
 body[data-page="inicio"] .card p,
 body[data-page="inicio"] .card .num { color: var(--stone); }
 body[data-page="inicio"] a.card::after {
-  background: url(img/iso-azul.png) center/contain no-repeat;
+  background: url(img/iso-azul.webp) center/contain no-repeat;
   opacity: .075;
   pointer-events: none;
 }
@@ -2573,4 +2573,19 @@ body[data-page="legal"] {
   .legal-tabs { gap: 8px; }
   .legal-tabs a { padding: 8px 12px; font-size: 14px; }
   .legal-details > div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* Carrito: la miniatura de un decant se ve completa (el frasco no se recorta) */
+.it img.fit {
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+/* reserva-catalogo: el catálogo se dibuja con JavaScript; reservamos su alto para que el pie de página no "salte" al cargar */
+body[data-page="hombre"] > main.wrap,
+body[data-page="mujer"] > main.wrap,
+body[data-page="decants"] > main.wrap {
+  min-height: 100vh;
+  min-height: 100svh;
 }
