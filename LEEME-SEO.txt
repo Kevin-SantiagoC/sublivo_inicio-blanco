@@ -1,10 +1,10 @@
 SUBLIVO · PASOS PARA GOOGLE (léelo antes de subir a Netlify)
 
 1) PONER TU DOMINIO (obligatorio)
-   En estos archivos aparece el texto  https://TU-DOMINIO.com  como marcador:
+   En estos archivos aparece el texto  https://sublivo.netlify.app  como marcador:
    todos los .html (canonical y vista previa al compartir), robots.txt y sitemap.xml.
    Reemplázalo por tu dirección real, por ejemplo  https://sublivo.netlify.app  o  https://www.sublivo.com
-   (en Visual Studio Code: Ctrl+Shift+H, buscar "https://TU-DOMINIO.com", reemplazar por tu dirección, "Reemplazar todo").
+   (en Visual Studio Code: Ctrl+Shift+H, buscar "https://sublivo.netlify.app", reemplazar por tu dirección, "Reemplazar todo").
    Sin barra al final. Si no lo cambias, Google recibirá direcciones equivocadas.
 
 2) GOOGLE SEARCH CONSOLE
