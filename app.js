@@ -1,3 +1,13 @@
+(async () => {
+let conectado = false;
+try {
+  const resultado = await window.cargarCatalogoSublivo();
+  conectado = !resultado.preview;
+  if (!conectado) document.body.insertAdjacentHTML("afterbegin", '<div class="catalogo-aviso">Vista previa del catálogo: configura Supabase para habilitar pedidos.</div>');
+} catch (e) {
+  window.PRODUCTS=[]; window.DECANTS=[];
+  document.body.insertAdjacentHTML("afterbegin", '<div class="catalogo-aviso" role="alert">No pudimos cargar los productos. <button onclick="location.reload()">Reintentar</button></div>');
+}
 /* SUBLIVO · lógica del sitio: carrito, favoritos, filtros y barra inferior.
    Los productos vienen de products.js. Cambia WA por el número de WhatsApp de la tienda. */
 const WA = "573006487150"; // ← número de WhatsApp de la tienda (código país + número, sin +)
@@ -7,7 +17,7 @@ const VIAL = { 5: [56, 118], 10: [66, 156], 15: [78, 196] }; // ancho y alto por
 const oscuro = (hex, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, "0")).join("");
 const coloresDe = (d) =>
   d && /^#[0-9a-f]{6}$/i.test(d.color || "")
-    ? { liq: d.color, cap: d.tapa || oscuro(d.color, 0.18) }
+    ? { liq: d.color, cap: (/^#[0-9a-f]{6}$/i.test(d.tapa || "") ? d.tapa : oscuro(d.color, 0.18)) }
     : d && d.g == "hombre"
       ? { liq: "#c9daf0", cap: "#7f9cc4" }
       : {};
@@ -32,7 +42,7 @@ const vialSVG = (ml, nombre, tapa = "var(--cap)", liq = "#fcdfeb") => {
     <rect x="4" y="${by + bh * 0.3}" width="${w - 8}" height="${bh * 0.7 - 2.5}" rx="6" fill="${liq}"/>
     <rect x="${w * 0.13}" y="${by + 6}" width="${w * 0.08}" height="${bh - 14}" rx="3" fill="#fff" opacity=".7"/>
     <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="3" fill="#fff" stroke="#ecdfe5"/>
-    <text transform="translate(${w / 2 + fs * 0.35} ${ly + lh / 2}) rotate(-90)" text-anchor="middle" font-family="Champ, sans-serif" font-weight="700" font-size="${fs}" fill="#2b2b2b" ${nat > maxT ? `textLength="${maxT}" lengthAdjust="spacingAndGlyphs"` : ""}>${txt.replace(/&/g, "&amp;")}</text>
+    <text transform="translate(${w / 2 + fs * 0.35} ${ly + lh / 2}) rotate(-90)" text-anchor="middle" font-family="Champ, sans-serif" font-weight="700" font-size="${fs}" fill="#2b2b2b" ${nat > maxT ? `textLength="${maxT}" lengthAdjust="spacingAndGlyphs"` : ""}>${txt.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</text>
   </svg>`;
 };
 const vialURI = (ml, nombre, d) => {
@@ -57,7 +67,7 @@ window.PRODUCTS.forEach((p) => (prodPorNombre[normD(p.n) + "|" + p.g] = p));
 const fotoDecant = (d) => {
   if (d.img) return d.img;
   const p = d.foto ? window.PRODUCTS.find((x) => x.i == d.foto) : prodPorNombre[normD(d.n) + "|" + d.g];
-  return p ? p.img || "img/" + p.i + ".jpg" : "";
+  return conectado ? "" : p ? p.img || "img/" + p.i + ".jpg" : "";
 };
 const decProds = DEC.flatMap((d) =>
   DEC_ML.filter((ml) => typeof d.precios[ml] == "number").map((ml) => ({
@@ -67,10 +77,15 @@ const decProds = DEC.flatMap((d) =>
     b: d.b,
     p: d.precios[ml],
     img: fotoDecant(d) || vialURI(ml, d.n, d),
-    fit: !!d.img || !fotoDecant(d), // fotos propias del decant y dibujos del frasco se ven completos (sin recortar) en el carrito
+    fit: d.fotoAjustada ?? (!!d.img || !fotoDecant(d)),
+    variante_id: d.variants?.[ml], // fotos propias del decant y dibujos del frasco se ven completos (sin recortar) en el carrito
   })),
 );
-const P = [...window.PRODUCTS, ...decProds],
+const completosDec=DEC.filter(d=>d.completo?.disponible).map(d=>({
+  i:`dec-${d.id}-completo`,g:"decant",n:d.n+" · Completo",b:d.b,p:d.completo.p,
+  img:fotoDecant(d)||"img/imagotipo.png",fit:true,variante_id:d.completo.variante_id
+}));
+const P = [...window.PRODUCTS, ...decProds,...completosDec],
   $ = (s, r = document) => r.querySelector(s),
   $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const money = (n) => "$" + n.toLocaleString("es-CO"),
@@ -86,7 +101,9 @@ try {
   cart = JSON.parse(localStorage.getItem("sublivo_cart") || "{}");
 } catch (e) {}
 // Si el carrito o los favoritos guardados tienen perfumes que ya no existen (por ejemplo, tarjetas que ahora se separaron), se quitan
-Object.keys(cart).forEach((i) => byId[i] || delete cart[i]);
+if(!cart||typeof cart!=="object")cart={};
+if(!fav||typeof fav!=="object")fav={};
+Object.keys(cart).forEach((i) => {if(!byId[i]||byId[i].disponible===false||!Number.isSafeInteger(cart[i])||cart[i]<1||cart[i]>20)delete cart[i]});
 Object.keys(fav).forEach((i) => byId[i] || delete fav[i]);
 const save = () => {
   try {
@@ -96,11 +113,11 @@ const save = () => {
 const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const total = () => Object.entries(cart).reduce((a, [i, q]) => a + byId[i].p * q, 0);
 const ctl = (i) =>
-  cart[i]
-    ? `<div class="step"><button data-a="dec" data-i="${i}" aria-label="Quitar uno">−</button><span>${cart[i]}<em> en el carrito</em></span><button data-a="inc" data-i="${i}" aria-label="Agregar uno">+</button></div>`
-    : `<button class="btn full" data-a="inc" data-i="${i}">Agregar</button>`;
+  byId[i]?.disponible===false ? '<button class="btn full" disabled>Agotado</button>' : cart[i]
+    ? `<div class="step"><button data-a="dec" data-i="${esc(i)}" aria-label="Quitar uno">−</button><span>${cart[i]}<em> en el carrito</em></span><button data-a="inc" data-i="${esc(i)}" aria-label="Agregar uno">+</button></div>`
+    : `<button class="btn full" data-a="inc" data-i="${esc(i)}">Agregar</button>`;
 const card = (p, ix = 99) =>
-  `<article class="p"><div class="ph"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(p.img || "img/" + p.i + ".jpg")}" alt="${esc(p.n)} ${esc(p.b)}"><button class="fv ${fav[p.i] ? "on" : ""}" data-a="fav" data-i="${p.i}" aria-label="Agregar a favoritos">♥</button></div><div class="b"><div class="br">${esc(p.b)}</div><h3>${esc(p.n)}</h3>${p.x ? `<div class="x">${esc(p.x)}</div>` : ""}<div class="pr">${p.o ? `<s>Original ${money(p.o)}</s>` : ""}${money(p.p)}</div><div class="ctl" data-c="${p.i}">${ctl(p.i)}</div></div></article>`;
+  `<article class="p"><div class="ph"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(p.img || (conectado ? "img/imagotipo.png" : "img/" + p.i + ".jpg"))}" alt="${esc(p.n)} ${esc(p.b)}"><button class="fv ${fav[p.i] ? "on" : ""}" data-a="fav" data-i="${esc(p.i)}" aria-label="Agregar a favoritos">♥</button></div><div class="b"><div class="br">${esc(p.b)}</div><h3>${esc(p.n)}</h3>${p.x ? `<div class="x">${esc(p.x)}</div>` : ""}<div class="pr">${p.o ? `<s>Original ${money(p.o)}</s>` : ""}${money(p.p)}</div><div class="ctl" data-c="${esc(p.i)}">${ctl(p.i)}</div></div></article>`;
 // ---- Carrito (panel lateral) y datos de entrega ----
 let view = "cart"; // "cart" = lista de perfumes · "form" = datos de entrega · "done" = pedido enviado
 const FIELDS = [
@@ -123,36 +140,21 @@ const RULES = {
 const FORM = `<form class="chk" id="chk" novalidate hidden><p class="chs"></p>${FIELDS.map(
   ([n, l, ac, t, ph]) =>
     `<label>${l}<input name="${n}" type="${t}" autocomplete="${ac}"${t == "tel" ? ' inputmode="tel"' : ""} placeholder="${ph}" required><small class="fe" aria-live="polite"></small></label>`,
-).join("")}</form>`;
-const DONE = `<div class="done"><div class="ok">✓</div><h4>Tu pedido está casi listo</h4><p>Se abrió WhatsApp con tu pedido y tus datos. Envía el mensaje para que confirmemos la disponibilidad y el envío contigo.</p></div>`;
+).join("")}<label class="consentimiento"><input type="checkbox" name="autorizacion" required><span>Autorizo el tratamiento de mis datos para gestionar el pedido y he leído la <a href="privacidad.html" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</span></label><p class="fe pedido-error" role="alert"></p></form>`;
 const EMPTY = '<p class="empty">Tu carrito está vacío.<br>Agrega tus perfumes favoritos.</p>';
 document.body.insertAdjacentHTML(
   "beforeend",
   `<div class="ov" data-a="close"></div><aside class="dr" aria-label="Carrito"><header><button class="back" data-a="back" aria-label="Volver al carrito" hidden>←</button><h3 id="dt">Tu carrito</h3><button data-a="close" aria-label="Cerrar">×</button></header><div class="items"></div>${FORM}<footer></footer></aside><div class="bar" id="bar"><div class="bi"><div class="bt"><span class="bc">0</span><span class="bl">perfumes</span><b class="bp"></b></div><div class="ba"><button class="btn lt" data-a="open">Ver carrito</button><button class="btn pk" data-a="checkout">Confirmar pedido</button></div></div></div>`,
 );
 const form = $("#chk");
-let datos = {};
-try {
-  datos = JSON.parse(localStorage.getItem("sublivo_datos") || "{}");
-} catch (e) {}
-FIELDS.forEach(([n]) => {
-  if (datos[n]) form.elements[n].value = datos[n];
+try {localStorage.removeItem("sublivo_datos");} catch {}
+let enviando=false, intento=null, waUrl="", pedidoCodigo="";
+form.addEventListener("input", (e)=>{
+  e.target.setAttribute("aria-invalid","false");
+  if(e.target.nextElementSibling?.classList.contains("fe")) e.target.nextElementSibling.textContent="";
+  if(!enviando)intento=null;
 });
-form.addEventListener("input", (e) => {
-  datos[e.target.name] = e.target.value;
-  try {
-    localStorage.setItem("sublivo_datos", JSON.stringify(datos));
-  } catch (err) {}
-  e.target.setAttribute("aria-invalid", "false");
-  e.target.nextElementSibling.textContent = "";
-});
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (enviar()) {
-    save();
-    paint();
-  }
-});
+form.addEventListener("submit", e=>{e.preventDefault();enviar();});
 // Revisa los campos y muestra el error debajo de cada uno
 function validar() {
   let primero = null;
@@ -167,27 +169,40 @@ function validar() {
   if (primero) primero.focus();
   return !primero;
 }
-// Arma el mensaje de WhatsApp con el pedido y los datos de entrega
-function mensaje() {
-  const d = Object.fromEntries(FIELDS.map(([n]) => [n, form.elements[n].value.trim()]));
-  return (
-    "Hola, Sublivo. Quiero hacer este pedido:\n" +
-    Object.keys(cart)
-      .map((i) => `• ${cart[i]} × ${byId[i].n} (${byId[i].b}) — ${money(byId[i].p * cart[i])}`)
-      .join("\n") +
-    `\nTotal: ${money(total())}\n\nMis datos:\nNombre: ${d.nombre} ${d.apellidos}\nCelular: ${d.celular}\nCiudad: ${d.ciudad}\nDirección: ${d.direccion}`
-  );
-}
-function enviar() {
-  if (!validar()) return false;
-  const url = `https://wa.me/${WA}?text=${encodeURIComponent(mensaje())}`;
-  if (!window.open(url, "_blank")) location.href = url;
-  view = "done";
-  return true;
+// Guardar primero. WhatsApp no verifica pago ni entrega.
+async function enviar(){
+  if(enviando||!validar()||!Object.keys(cart).length)return;
+  const error=form.querySelector(".pedido-error");
+  error.textContent="";
+  if(!conectado){error.textContent="El registro de pedidos no está disponible en este momento.";return;}
+  if(!form.elements.autorizacion.checked){error.textContent="Debes autorizar el tratamiento de datos para registrar el pedido.";return;}
+  const d=Object.fromEntries(FIELDS.map(([n])=>[n,form.elements[n].value.trim()]));
+  const items=Object.keys(cart).map(i=>({variante_id:byId[i].variante_id,cantidad:cart[i],precio:Number(byId[i].p)}));
+  if(items.some(i=>!i.variante_id)){error.textContent="Actualiza el catálogo antes de continuar.";return;}
+  const huella=JSON.stringify({d,items});
+  if(!intento||intento.huella!==huella)intento={huella,id:crypto.randomUUID()};
+  enviando=true;
+  const btn=$('[data-a="send"]'); if(btn){btn.disabled=true;btn.textContent="Registrando pedido…";}
+  // Se bloquean los controles durante el envío; no se pierde el carrito si falla.
+  try{
+    const r=await fetch("/.netlify/functions/crear-pedido",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({idempotencia:intento.id,cliente:{...d,autorizacion:true},items})});
+    const res=await r.json();
+    if(!r.ok||!res.codigo)throw Error(res.message||"No se pudo registrar el pedido.");
+    pedidoCodigo=res.codigo;
+    const msg="Hola, Sublivo. Quiero confirmar mi pedido "+res.codigo+":\n"+res.items.map(x=>
+      `• ${x.cantidad} × ${x.nombre} · ${x.presentacion} — ${money(x.total)}`).join("\n")+
+      `\nTotal productos: ${money(res.total)}${res.envio_confirmado?" (envío incluido)":" (envío por confirmar)"}\n\nMis datos:\nNombre: ${d.nombre} ${d.apellidos}\nCelular: ${d.celular}\nCiudad: ${d.ciudad}\nDirección: ${d.direccion}`;
+    waUrl="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+    cart={};save();view="done";intento=null;
+    form.reset();paint();
+    // Usamos un enlace explícito después del registro para evitar bloqueos de ventanas emergentes.
+  }catch(e){error.textContent=e.message||"No se pudo registrar el pedido. Intenta nuevamente.";}
+  finally{enviando=false;const current=$('[data-a="send"]');if(current){current.disabled=false;current.textContent="Registrar y continuar a WhatsApp";}}
 }
 const item = (i) => {
   const p = byId[i];
-  return `<div class="it"><img${p.fit ? ' class="fit"' : ""} src="${esc(p.img || "img/" + i + ".jpg")}" alt=""><div><h4>${esc(p.n)}</h4><div class="br">${esc(p.b)} · ${money(p.p)}</div><div class="row"><div class="step"><button data-a="dec" data-i="${i}">−</button><span>${cart[i]}</span><button data-a="inc" data-i="${i}">+</button></div><b>${money(p.p * cart[i])}</b></div><button class="del" data-a="del" data-i="${i}">Quitar del carrito</button></div></div>`;
+  return `<div class="it"><img${p.fit ? ' class="fit"' : ""} src="${esc(p.img || (conectado ? "img/imagotipo.png" : "img/" + i + ".jpg"))}" alt=""><div><h4>${esc(p.n)}</h4><div class="br">${esc(p.b)} · ${money(p.p)}</div><div class="row"><div class="step"><button data-a="dec" data-i="${esc(i)}">−</button><span>${cart[i]}</span><button data-a="inc" data-i="${esc(i)}">+</button></div><b>${money(p.p * cart[i])}</b></div><button class="del" data-a="del" data-i="${esc(i)}">Quitar del carrito</button></div></div>`;
 };
 function paint() {
   $$("[data-c]").forEach((e) => (e.innerHTML = ctl(e.dataset.c)));
@@ -199,12 +214,12 @@ function paint() {
   $(".back").hidden = view != "form";
   $(".items").hidden = view == "form";
   form.hidden = view != "form";
-  $(".items").innerHTML = view == "done" ? DONE : ids.length ? ids.map(item).join("") : EMPTY;
+  $(".items").innerHTML = view == "done" ? `<div class="done"><div class="ok">✓</div><h4>Pedido registrado</h4><p>Tu número de pedido es <strong>${esc(pedidoCodigo)}</strong>. Continúa a WhatsApp para enviarlo y confirmar disponibilidad, pago y envío.</p><a class="btn full" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Continuar a WhatsApp</a></div>` : ids.length ? ids.map(item).join("") : EMPTY;
   $(".chs").textContent = `${count()} ${count() == 1 ? "perfume" : "perfumes"} · Total ${money(total())}`;
-  $(".dr footer").innerHTML = !ids.length
+  $(".dr footer").innerHTML = view == "done" ? '<button class="btn full" data-a="close">Seguir comprando</button>' : !ids.length
     ? ""
     : view == "form"
-      ? `${tot}<button class="btn full" data-a="send">Enviar pedido por WhatsApp</button><small>Tus datos se guardan solo en tu dispositivo, para que no tengas que escribirlos otra vez.</small>`
+      ? `${tot}<button class="btn full" data-a="send">Registrar y continuar a WhatsApp</button><small>Guardaremos el pedido con tus datos de entrega. Fuera de Tunja, el envío queda por confirmar.</small>`
       : view == "done"
         ? `<button class="btn full" data-a="close">Seguir comprando</button><button class="btn line full" data-a="clear">Vaciar carrito</button>`
         : `${tot}<button class="btn full" data-a="checkout">Confirmar pedido</button><button class="btn line full" data-a="clear">Vaciar carrito</button><small>Envío gratis en Tunja. Envíos a todo el país.</small>`;
@@ -215,7 +230,7 @@ function paint() {
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-a]");
-  if (!t) return;
+  if (!t || enviando) return;
   const a = t.dataset.a,
     i = t.dataset.i;
   if (a == "fav") {
@@ -234,7 +249,7 @@ document.addEventListener("click", (e) => {
     t.setAttribute("aria-expanded", on);
     return;
   }
-  if (a == "inc") cart[i] = (cart[i] || 0) + 1;
+  if (a == "inc" && byId[i] && byId[i].disponible!==false && (cart[i]||0)<20) cart[i] = (cart[i] || 0) + 1;
   if (a == "dec") {
     cart[i] = (cart[i] || 0) - 1;
     if (cart[i] <= 0) delete cart[i];
@@ -254,7 +269,7 @@ document.addEventListener("click", (e) => {
     setTimeout(() => (FIELDS.map(([n]) => form.elements[n]).find((x) => !x.value.trim()) || form.elements.nombre).focus(), 300);
   }
   if (a == "back") view = "cart";
-  if (a == "send" && !enviar()) return;
+  if (a == "send") { enviar(); return; }
   if (a == "close") {
     document.body.classList.remove("open");
     if (view == "done") view = "cart";
@@ -262,7 +277,7 @@ document.addEventListener("click", (e) => {
   save();
   paint();
   if (a == "inc") {
-    const s = $('[data-c="' + i + '"] .step');
+    const s = $$('[data-c]').find(el=>el.dataset.c===i)?.querySelector('.step');
     s && s.classList.add("pop");
     const b = $("#bar");
     b.classList.remove("bump");
@@ -271,11 +286,13 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key == "Escape") document.body.classList.remove("open");
+  if (e.key == "Escape" && !enviando) document.body.classList.remove("open");
 });
 addEventListener("storage", (e) => {
   if (e.key == "sublivo_cart") {
-    cart = JSON.parse(e.newValue || "{}");
+    try {cart = JSON.parse(e.newValue || "{}") || {};} catch {cart={};}
+    if(typeof cart!=="object")cart={};
+    Object.keys(cart).forEach(i=>{if(!byId[i]||byId[i].disponible===false||!Number.isSafeInteger(cart[i])||cart[i]<1||cart[i]>20)delete cart[i]});
     paint();
   }
 });
@@ -297,7 +314,7 @@ if (grid) {
           ? p.p > 90000 && p.p <= 110000
           : p.p > 110000);
   const draw = () => {
-    let l = P.filter((p) => p.g == pg && (!q || (p.n + " " + p.b).toLowerCase().includes(q)) && flt(p));
+    let l = P.filter((p) => (p.g == pg || p.g == "unisex") && (!q || (p.n + " " + p.b).toLowerCase().includes(q)) && flt(p));
     if (sort == "asc") l = [...l].sort((a, b) => a.p - b.p);
     if (sort == "desc") l = [...l].sort((a, b) => b.p - a.p);
     $("#n").textContent = l.length + (l.length == 1 ? " perfume" : " perfumes");
@@ -352,7 +369,7 @@ if (grid) {
   const fotoDe = (d) => {
     if (d.img) return d.img;
     const p = d.foto ? window.PRODUCTS.find((x) => x.i == d.foto) : porNombre[norm(d.n) + "|" + d.g];
-    return p ? p.img || "img/" + p.i + ".jpg" : "";
+    return conectado ? "" : p ? p.img || "img/" + p.i + ".jpg" : "";
   };
   const hay = (d, ml) => typeof d.precios[ml] == "number";
   const resumen = (d) => {
@@ -360,23 +377,25 @@ if (grid) {
     return hay(d, ml) ? `Decant ${ml} ml · ${money(d.precios[ml])}` : "Agotado";
   };
   const vialBtn = (d, ml, ml0, cls) =>
-    `<button class="${cls} ${ml == ml0 ? "on" : ""}" type="button" role="radio" aria-checked="${ml == ml0}" data-d="${d.id}" data-ml="${ml}" ${hay(d, ml) ? "" : 'disabled title="Agotado"'}><span class="art">${vialSVG(ml, d.n, coloresDe(d).cap, coloresDe(d).liq)}</span><span class="ml">${ml} ml</span><span class="pr">${hay(d, ml) ? money(d.precios[ml]) : "Agotado"}</span></button>`;
+    `<button class="${cls} ${ml == ml0 ? "on" : ""}" type="button" role="radio" aria-checked="${ml == ml0}" data-d="${esc(d.id)}" data-ml="${ml}" ${hay(d, ml) ? "" : 'disabled title="Agotado"'}><span class="art">${vialSVG(ml, d.n, coloresDe(d).cap, coloresDe(d).liq)}</span><span class="ml">${ml} ml</span><span class="pr">${hay(d, ml) ? money(d.precios[ml]) : "Agotado"}</span></button>`;
   const pastillas = (d, ml0) =>
     `<div class="dsz" role="radiogroup" aria-label="Tamaño del decant de ${esc(d.n)}">${mls(d)
-      .map((ml) => `<button class="pill dsz-b ${ml == ml0 ? "on" : ""}" type="button" role="radio" aria-checked="${ml == ml0}" data-d="${d.id}" data-ml="${ml}" ${hay(d, ml) ? "" : 'disabled title="Agotado"'}>${ml} ml</button>`)
+      .map((ml) => `<button class="pill dsz-b ${ml == ml0 ? "on" : ""}" type="button" role="radio" aria-checked="${ml == ml0}" data-d="${esc(d.id)}" data-ml="${ml}" ${hay(d, ml) ? "" : 'disabled title="Agotado"'}>${ml} ml</button>`)
       .join("")}</div>`;
+  const fullCtl=d=>d.completo ? `<div class="dec-full"><strong>Completo · ${money(d.completo.p)}</strong>${d.completo.disponible ? `<div class="ctl" data-c="${esc("dec-"+d.id+"-completo")}">${ctl("dec-"+d.id+"-completo")}</div>` : '<button class="btn full" disabled>Agotado</button>'}</div>` : "";
   const dctl = (d) =>
     mls(d).some((ml) => hay(d, ml)) && hay(d, elegido[d.id])
-      ? `<div class="ctl" data-c="${idDec(d)}">${ctl(idDec(d))}</div>`
+      ? `<div class="ctl" data-c="${esc(idDec(d))}">${ctl(idDec(d))}</div>`
       : `<div class="ctl"><button class="btn full" type="button" disabled>Agotado</button></div>`;
   const dcard = (d, ix = 99) => {
+    if(!mls(d).length)return `<article class="dc">${d.img ? `<div class="ph"><img src="${esc(d.img)}" alt="${esc(d.n)}"></div>`:""}<div class="dc-info"><p class="br">${esc(d.b)}</p><h3>${esc(d.n)}</h3></div>${fullCtl(d)}</article>`;
     const ml0 = elegido[d.id] || (elegido[d.id] = mls(d).find((ml) => hay(d, ml)) || mls(d)[0]),
       foto = fotoDe(d),
       info = `<div class="dc-info"><p class="br">${esc(d.b)}</p><h3>${esc(d.n)}</h3>${foto ? `<p class="dc-sel">${resumen(d)}</p>` : ""}</div>`;
     if (foto)
       // Con foto: se ve el frasco de la loción; al pasar el mouse (o con el botón en celular) aparecen los decants
-      return `<article class="dc has-photo" data-d="${d.id}">
-      <div class="ph has-dec${d.img ? " ph-fit" : ""}"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(foto)}" alt="${esc(d.n)} ${esc(d.b)}">
+      return `<article class="dc has-photo" data-d="${esc(d.id)}">
+      <div class="ph has-dec${(d.fotoAjustada ?? !!d.img) ? " ph-fit" : ""}"><img loading="${ix < 4 ? "eager" : "lazy"}"${ix == 0 ? ' fetchpriority="high"' : ""} decoding="async" src="${esc(foto)}" alt="${esc(d.n)} ${esc(d.b)}">
         <div class="dv"><p class="dv-top">Decants · elige tu tamaño</p><div class="dv-row" role="radiogroup" aria-label="Tamaño del decant de ${esc(d.n)}">${mls(d)
           .map((ml) => vialBtn(d, ml, ml0, "dv-v"))
           .join("")}</div></div>
@@ -385,9 +404,10 @@ if (grid) {
       ${info}
       ${pastillas(d, ml0)}
       ${dctl(d)}
+      ${fullCtl(d)}
     </article>`;
     // Sin foto del frasco: se muestran los decants directo
-    return `<article class="dc" data-d="${d.id}">
+    return `<article class="dc" data-d="${esc(d.id)}">
       <p class="dc-top">Decants · elige tu tamaño</p>
       <div class="vials" role="radiogroup" aria-label="Tamaño del decant de ${esc(d.n)}">${mls(d)
         .map((ml) => vialBtn(d, ml, ml0, "vial"))
@@ -395,10 +415,11 @@ if (grid) {
       ${info}
       ${pastillas(d, ml0)}
       ${dctl(d)}
+      ${fullCtl(d)}
     </article>`;
   };
   const drawD = () => {
-    const l = DEC.filter((d) => !gen || d.g == gen);
+    const l = DEC.filter((d) => !gen || d.g == gen || d.g=="unisex");
     $("#n").textContent = l.length + (l.length == 1 ? " perfume en decants" : " perfumes en decants");
     dgrid.innerHTML =
       l.map(dcard).join("") +
@@ -514,3 +535,5 @@ if (waveLogo && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   // No repintar el logo cuando queda fuera de la pantalla
   new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(waveLogo);
 }
+
+})().catch(e=>{ console.error("Error al iniciar el catálogo",e); });
