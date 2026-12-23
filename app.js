@@ -1,6 +1,6 @@
 /* SUBLIVO · lógica del sitio: carrito, favoritos, filtros y barra inferior.
    Los productos vienen de products.js. Cambia WA por el número de WhatsApp de la tienda. */
-const WA = "573000000000"; // ← número de WhatsApp de la tienda (código país + número, sin +)
+const WA = "573006487150"; // ← número de WhatsApp de la tienda (código país + número, sin +)
 // Vial de decant dibujado en SVG (el color de la tapa cambia con el tema: rosado o azul)
 const VIAL = { 5: [56, 118], 10: [66, 156], 15: [78, 196] }; // ancho y alto por tamaño
 // Color del decant: d.color = líquido, d.tapa = tapa (si falta, el mismo color más oscuro)
