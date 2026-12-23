@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101936">
+<title>Administración · Sublivo</title><link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="admin.css">
+<script src="../config-supabase.js" defer></script><script src="../conexion.js" defer></script><script src="../catalogo-db.js" defer></script><script src="admin.js" defer></script>
+</head>
+<body>
+<section id="login" class="login-shell">
+ <div class="login-art"><img src="../img/logo.webp" alt="Sublivo"><div><p>SUBLIVO PERFUMERÍA</p><h1>Tu tienda,<br>en tus manos.</h1><p>Gestiona el catálogo, los pedidos y tus ventas desde un mismo lugar.</p></div><a href="../index.html">← Volver a la tienda</a></div>
+ <div class="login-main"><form id="login-form" class="login-card">
+  <img class="login-logo" src="../img/logo-azul.webp" alt="Sublivo">
+  <h2>Iniciar sesión</h2><p class="muted">Acceso exclusivo para administradores.</p>
+  <label>Correo electrónico<input type="email" name="email" autocomplete="username" required placeholder="correo@ejemplo.com"></label>
+  <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="primary" type="submit">Ingresar al panel</button><p id="login-error" role="alert" class="error"></p>
+  <a class="muted mobile-store" href="../index.html">Volver a la tienda</a>
+ </form></div>
+</section>
+<div id="app" class="app" hidden>
+ <aside class="sidebar"><a href="../index.html" class="brand"><img src="../img/logo.webp" alt="Sublivo"></a><p class="nav-label">ADMINISTRACIÓN</p><nav id="nav"><button data-tab="resumen">Resumen</button><button data-tab="pedidos">Pedidos <span id="order-count"></span></button><button data-tab="productos">Productos</button><button data-tab="reportes">Reportes</button></nav><div class="sidebar-foot"><a href="../index.html">Ver tienda ↗</a><button id="logout">Cerrar sesión</button></div></aside>
+ <main class="main"><header class="top"><div><span class="muted" id="today"></span><h1 id="heading">Resumen</h1></div><div class="account"><span id="account-name"></span><button class="secondary compact" id="refresh">Actualizar</button><button class="secondary compact mobile-logout" id="logout-mobile">Salir</button></div></header>
+ <div id="notice" role="status" hidden></div><section id="content" aria-live="polite"></section>
+ </main>
+</div>
+<dialog id="modal"><div class="modal-header"><h2 id="modal-title"></h2><button class="close" aria-label="Cerrar" id="modal-close">×</button></div><div id="modal-content"></div></dialog>
+</body></html>

@@ -20,3 +20,11 @@
 
 /decants.js
   Cache-Control: public, max-age=3600, must-revalidate
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'self'; img-src 'self' https://wotltxkybjrqpaxpktan.supabase.co blob:; connect-src 'self' https://wotltxkybjrqpaxpktan.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+/config-supabase.js
+  Cache-Control: no-cache, must-revalidate

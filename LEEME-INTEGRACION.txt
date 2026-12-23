@@ -1,0 +1,102 @@
+SUBLIVO PERFUMERÍA — Integración Supabase y Netlify
+==================================================
+Base original: ZIP (3), diciembre de 2026. Se conservaron los diseños, fotos,
+logo, etiquetas SEO y páginas públicas. Este paquete no incluye .git ni secretos.
+
+ANTES DE PUBLICAR
+------------------
+1. Haz copia del proyecto actual. Instala esta versión en una rama de pruebas
+   o en una copia local. No reemplaces tu web en producción hasta completar
+   la configuración y probar los pedidos.
+2. En Supabase SQL Editor, en tu proyecto existente (las seis tablas ya creadas):
+   - Copia y ejecuta todo supabase/01_actualizar_estructura.sql.
+   - Si termina con éxito, copia y ejecuta supabase/02_importar_catalogo.sql.
+   - Resultado esperado (si el catálogo estaba vacío): 202 productos,
+     81 réplicas hombre, 77 réplicas mujer, 34 decants hombre y 10 decants mujer,
+     290 presentaciones; 20 agotadas. Inventario sin medir (NULL).
+   - Los datos que existían en products.js y decants.js se conservan
+     incluyendo imágenes, colores, precios originales de comparación y notas.
+   - El segundo script no sobrescribe productos/presentaciones existentes con
+     el mismo código. Utilízalo para la migración inicial; no como sincronizador.
+3. En Supabase Authentication, confirma el administrador ya registrado.
+   Desactiva el registro público de nuevos usuarios. No desactives RLS.
+4. Settings > API Keys: copia la clave PÚBLICA sb_publishable_...
+   Abre config-supabase.js. La URL ya está configurada:
+     https://wotltxkybjrqpaxpktan.supabase.co
+   Pega la clave en publishableKey. NO uses una clave sb_secret_ o service_role aquí.
+   Sin clave pública la tienda muestra el catálogo histórico de vista previa,
+   pero no permite guardar pedidos. Un fallo de conexión con clave configurada
+   no muestra productos antiguos ni permite enviar.
+5. En Netlify (Manage > Environment variables), crea:
+   SUPABASE_URL = https://wotltxkybjrqpaxpktan.supabase.co
+   SUPABASE_SECRET_KEY = la clave SECRETA sb_secret_... de Supabase.
+   Debe estar disponible para Functions en tiempo de ejecución; márcala sensible
+   cuando la interfaz lo permita. NO la pongas en el código, GitHub ni el chat.
+   El backend usa esta clave para registrar el pedido mediante una función SQL
+   cuyo EXECUTE está restringido a service_role. No se expone al navegador.
+6. Con GitHub, Netlify leerá netlify.toml y ejecutará:
+   node scripts/build.mjs
+   Carpeta publicada: dist
+   Functions: netlify/functions
+   No requiere npm install. Solo dist se publica; SQL y backend quedan fuera.
+   Utiliza una rama/Deploy Preview para validar antes de subir a main.
+   Mantén la misma URL del sitio de producción. Si usas un dominio diferente,
+   actualiza metadatos SEO según tu dominio (no se modificaron aquí).
+7. Una vez desplegada la versión de prueba, abre /admin/ e inicia sesión con
+   el correo y contraseña que configuraste en Authentication.
+   El inicio de sesión utiliza Supabase Auth y verifica el rol en administradores.
+   La sesión está en memoria; al recargar se requiere iniciar sesión de nuevo.
+
+PRUEBAS OBLIGATORIAS ANTES DE ACTIVAR
+------------------------------------
+- Comparar catálogos, precios, imágenes y opciones móviles con versión anterior.
+- En /admin/: crear un perfume de prueba, editarlo, cargar una foto, ocultarlo
+  y verificar que desaparece en el catálogo público al recargar; eliminarlo
+  (borrado lógico). No se borran datos históricos ni fotos antiguas.
+- Hacer un pedido ficticio desde la tienda (NO usar datos de clientes reales).
+  Autorizar tratamiento, registrar, comprobar código de pedido, y continuar
+  a WhatsApp. No es necesario enviar el mensaje en pruebas.
+- Confirmar que el pedido aparece con pago/entrega pendientes. Comprobar:
+  (1) pagar primero, (2) entregar primero, (3) ambos completados.
+  Para fuera de Tunja, confirmar costo del envío antes de confirmar el pago.
+  Puede ajustarse el envío y descuento mientras pago pendiente.
+- Un pedido pagado/entregado no puede cancelarse directamente; revertir solo
+  tras resolver el pago o la entrega. Las transiciones quedan en historial.
+- Desde una ventana sin sesión, comprobar que el catálogo visible se puede
+  leer y los pedidos no se pueden consultar ni actualizar, y que el panel
+  no muestra datos sin login. Verificarlo también con un usuario no admin.
+- Validar que el reporte de pagos coincide con los pedidos confirmados.
+- Antes de atender pedidos reales, completar y aprobar la política de
+  privacidad/identidad legal del negocio y evaluar el tratamiento internacional
+  de datos. El texto se ajustó para informar que ahora se guardan pedidos.
+  Configurar medidas operativas de copias de seguridad y retención.
+- Revisar cuotas de Supabase/Netlify, considerar CAPTCHA/anti-bot antes de
+  exponer el formulario ampliamente. Hay deduplicación y un límite básico
+  de registros por origen y celular, no una protección anti-bots integral.
+
+FUNCIONAMIENTO
+--------------
+El carrito mantiene los precios consultados del catálogo. El servidor recalcula
+los precios mediante Supabase; rechaza productos ocultos/no disponibles y precios
+distintos. El pedido y detalle se guardan juntos. El registro es idempotente
+durante reintentos de la misma solicitud en la pestaña. Se muestra la referencia
+y un enlace a WhatsApp para evitar bloqueo de ventanas; el mensaje se envía
+manualmente. Abrir WhatsApp no prueba pago, entrega ni envío del mensaje.
+El inventario es manual. Se comprueba la cantidad contra el stock medido al
+registrar, pero no se reserva ni descuenta automáticamente: confirmar
+disponibilidad físicamente antes de aceptar pedidos. Un decant tiene existencias
+en ml y los completos en unidades. Al migrar agotados sin precio conocido,
+se guardan a $0 con disponible=false (el panel muestra Agotado hasta definir
+un precio). No se importaron pedidos históricos porque no forman parte del ZIP.
+Para eliminar un producto se marca eliminado y oculto; se conservan relaciones.
+Los ajustes, estados y reportes son administrativos, no una pasarela de pagos.
+Las fotos existentes siguen en Netlify; nuevas fotos se guardan en Supabase.
+Los productos destacados son administrables en el panel; los favoritos de
+compradores permanecen en su propio dispositivo.
+
+VALIDACION REALIZADA
+---------------------
+Se revisó la estructura de los datos y la existencia de fotos, se comprobó
+la sintaxis de JavaScript y se probó el adaptador y endpoint con datos simulados.
+Sin acceso al proyecto Supabase/Netlify ni navegador local funcional, no se
+afirma que SQL, interfaz o despliegue hayan sido probados en producción.
